@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Senja GP — Balap Senja Nusantara</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="game" width="1280" height="720"></canvas>
+
+    <!-- ============ IN-RACE HUD ============ -->
+    <div id="hud" class="hidden">
+      <div id="hud-topleft">
+        <div id="hud-pos">P8</div>
+        <div id="hud-pos-total">/ 8</div>
+        <div id="hud-gap"></div>
+      </div>
+      <div id="hud-topcenter">
+        <div id="hud-track">Pantai Senja · Kejuaraan</div>
+        <div id="hud-lap">LAP 1/3</div>
+        <div id="hud-time">0:00.000</div>
+        <div id="hud-best">—</div>
+      </div>
+      <canvas id="minimap" width="200" height="130"></canvas>
+      <div id="hud-bottomright">
+        <div id="hud-speed">0</div>
+        <div id="hud-speed-unit">km/h</div>
+        <div id="hud-nitro"><div id="hud-nitro-fill"></div><span>NITRO [SPASI]</span></div>
+      </div>
+      <div id="hud-bottomleft">
+        <div id="hud-drift" class="hidden">💨 DRIFT!</div>
+        <div id="hud-wrongway" class="hidden">⛔ SALAH ARAH!</div>
+        <div id="hud-controls">WASD / panah: gas · rem · belok · SHIFT drift · SPASI nitro · R reset</div>
+      </div>
+      <div id="hud-toast" class="hidden"></div>
+      <div id="hud-count" class="hidden"></div>
+      <div id="hud-finish" class="hidden">🏁 FINISH 🏁</div>
+    </div>
+
+    <!-- ============ TITLE ============ -->
+    <div id="screen-title" class="screen">
+      <div class="panel title-panel">
+        <div class="logo">SENJA<span> GP</span></div>
+        <div class="tagline">Balap senja di Nusantara — 6 trek, 8 mobil, 3 mode.</div>
+        <div class="title-meta"><span id="title-credits">0 kredit</span><span id="title-best"></span></div>
+        <div class="mode-grid">
+          <button class="btn mode-btn" data-mode="championship">🏆 Kejuaraan<div class="btn-sub">6 balapan · poin 25-18-15</div></button>
+          <button class="btn mode-btn" data-mode="timetrial">⏱️ Time Trial<div class="btn-sub">Sendirian · kejar rekor putaran</div></button>
+          <button class="btn mode-btn" data-mode="elimination">💀 Eliminasi<div class="btn-sub">8 mobil · tiap putaran 1 gugur</div></button>
+        </div>
+        <div class="title-row">
+          <button id="btn-garage" class="btn">🔧 Garasi &amp; Upgrade</button>
+          <button id="btn-help" class="btn">❓ Cara Main</button>
+          <button id="btn-mute" class="btn">🔊 Suara: Hidup</button>
+        </div>
+        <div class="records"><div class="records-title">Rekor Putaran Terbaik</div><div id="title-records"></div></div>
+        <div class="foot">Game orisinal · semua grafis &amp; suara dibuat untuk Senja GP · tanpa internet</div>
+      </div>
+    </div>
+
+    <!-- ============ TRACK SELECT ============ -->
+    <div id="screen-tracks" class="screen hidden">
+      <div class="panel">
+        <h2 id="tracks-heading">Pilih Trek</h2>
+        <div id="track-grid" class="grid"></div>
+        <button class="btn back-btn" data-back="title">← Kembali</button>
+      </div>
+    </div>
+
+    <!-- ============ CAR SELECT ============ -->
+    <div id="screen-cars" class="screen hidden">
+      <div class="panel">
+        <h2>Pilih Mobilmu</h2>
+        <div class="muted">Setiap mobil punya karakter: top speed, akselerasi, cengkeraman, drift &amp; nitro.</div>
+        <div id="car-grid" class="grid"></div>
+        <button class="btn back-btn" data-back="tracks">← Kembali</button>
+      </div>
+    </div>
+
+    <!-- ============ GARAGE ============ -->
+    <div id="screen-garage" class="screen hidden">
+      <div class="panel">
+        <h2>🔧 Garasi &amp; Upgrade</h2>
+        <div class="muted">Kredit didapat dari balapan. Upgrade berlaku untuk semua mobilmu.</div>
+        <div id="garage-credits" class="credits-big">0 kredit</div>
+        <div id="upgrade-list"></div>
+        <button class="btn back-btn" data-back="title">← Kembali</button>
+      </div>
+    </div>
+
+    <!-- ============ RESULTS ============ -->
+    <div id="screen-results" class="screen hidden">
+      <div class="panel">
+        <h2 id="results-title">FINISH</h2>
+        <div id="results-sub" class="muted"></div>
+        <div id="results-table"></div>
+        <div id="results-fastest" class="muted"></div>
+        <div id="results-credits" class="credits-big"></div>
+        <div class="title-row">
+          <button id="btn-next" class="btn primary hidden">Lanjut</button>
+          <button id="btn-standings" class="btn hidden">Klasemen</button>
+          <button id="btn-retry" class="btn">🔄 Ulangi Balapan</button>
+          <button id="btn-title" class="btn">🏠 Menu Utama</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ STANDINGS ============ -->
+    <div id="screen-standings" class="screen hidden">
+      <div class="panel">
+        <h2 id="standings-title">Klasemen Kejuaraan</h2>
+        <div id="standings-table"></div>
+        <div class="title-row">
+          <button id="btn-standings-next" class="btn primary">Lanjut</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PAUSE ============ -->
+    <div id="screen-pause" class="screen hidden">
+      <div class="panel small-panel">
+        <h2>Jeda</h2>
+        <div class="title-row col">
+          <button id="btn-resume" class="btn primary">▶ Lanjutkan</button>
+          <button id="btn-restart" class="btn">🔄 Mulai Ulang Balapan</button>
+          <button id="btn-quit-pause" class="btn">🏠 Keluar ke Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ HELP ============ -->
+    <div id="screen-help" class="screen hidden">
+      <div class="panel">
+        <h2>Cara Main</h2>
+        <table class="help-table">
+          <tr><td>↑ / W</td><td>Gas</td><td>↓ / S</td><td>Rem / mundur</td></tr>
+          <tr><td>← → / A D</td><td>Belok</td><td>SHIFT</td><td>Drift (di tikungan cepat)</td></tr>
+          <tr><td>SPASI</td><td>Nitro boost</td><td>R</td><td>Reset ke trek (kalau nyangkut)</td></tr>
+          <tr><td>P / Esc</td><td>Jeda</td><td>M</td><td>Suara hidup/mati</td></tr>
+        </table>
+        <h3>Tips juara</h3>
+        <ul class="tips">
+          <li>Rem lebih awal sebelum tikungan tajam, lalu gas penuh keluar tikungan — lebih cepat daripada ngebut lalu selip.</li>
+          <li>Drift di tikungan cepat menjaga kecepatan; drift di tikungan sempit justru memperlambat.</li>
+          <li>Simpan nitro untuk lurusan panjang, bukan di tengah tikungan.</li>
+          <li>Di trek hujan (Gunung Kabut, Hutan Hujan) mobil Badak Rally dan ban upgrade sangat membantu.</li>
+          <li>Ikuti garis balap: masuk tikungan dari sisi luar, potong ke apex, keluar ke sisi luar.</li>
+          <li>Kemenangan memberi kredit — belanjakan di Garasi untuk mesin, ban, nitro, dan aero.</li>
+        </ul>
+        <button class="btn back-btn" data-back="title">← Kembali</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
